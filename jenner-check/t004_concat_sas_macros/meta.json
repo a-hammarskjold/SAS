@@ -1,0 +1,7 @@
+{
+  "bundle": "t004_concat_sas_macros",
+  "source_file": "Part II of Code for Section 5-3.sas",
+  "source_blob_sha": "e4f150a06e8acadf0ce8113abd4a3a0fb59a2344",
+  "source_commit": "ea6f9fcbb3a4b196df5ef3d1817a61b24345daa3",
+  "notes": "Part II macros (%concatSAS, %GetDataSets, %concatSAS2); libname line to a G: drive path replaced by a sample SASDat library in the autoexec."
+}

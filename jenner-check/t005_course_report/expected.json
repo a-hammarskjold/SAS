@@ -1,0 +1,17 @@
+{
+  "_captured_at": "2026-12-14T18:10:44.328438Z",
+  "_captured_run_id": "r_9c2374d52e854a72b8226e227756fcd1",
+  "status": "ok",
+  "exit_code": 0,
+  "log_contains": [
+    "NOTE: The data set WORK.MERGED has 3 observations and 6 variables."
+  ],
+  "log_does_not_contain": [
+    "ERROR:",
+    "[JENNER-ERROR"
+  ],
+  "diagnostics": {
+    "parse_warnings": [],
+    "runtime_warnings": []
+  }
+}
