@@ -1,0 +1,19 @@
+{
+  "_captured_at": "2026-12-14T18:10:49.988615Z",
+  "_captured_run_id": "r_82bce377a8104d4a8cbd7e7890e658c7",
+  "status": "ok",
+  "exit_code": 0,
+  "log_contains": [
+    "NOTE: The data set WORK.EX1DECOMP has 96 observations and 6 variables.",
+    "NOTE: The data set WORK.FORECAST1 has 36 observations and 7 variables.",
+    "NOTE: The data set WORK.EX3DECOMP has 96 observations and 6 variables."
+  ],
+  "log_does_not_contain": [
+    "ERROR:",
+    "[JENNER-ERROR"
+  ],
+  "diagnostics": {
+    "parse_warnings": [],
+    "runtime_warnings": []
+  }
+}

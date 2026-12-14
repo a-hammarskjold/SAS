@@ -1,0 +1,27 @@
+                                                   The Jenner System               18:10 Monday, December 14, 2026     1
+
+                                                   Response Profile             
+
+                                       Ordered Value  BP_Status  Total Frequency
+                                       -------------  ---------  ---------------
+                                                   1  High                    20
+                                                   2  Normal                  30
+
+                                       Analysis of Maximum Likelihood Estimates                       
+
+                 Parameter                   DF  Estimate  Standard Error  Wald Chi-Square  Pr > ChiSq
+                 ----------  --------  --------  --------  --------------  ---------------  ----------
+                 Intercept   High             1  -68.6177         24.2960           7.9763      0.0047
+                 AgeAtStart                   1    0.4053          0.1399           8.3915      0.0038
+                 Weight                       1    0.2838          0.1077           6.9428      0.0084
+                 Sex         Female           1    3.7778          1.5190           6.1854      0.0129
+
+                                                  Odds Ratio Estimates                     
+
+                                                                 95% Wald Confidence Limits
+                             Effect              Point Estimate                            
+                             ------------------  --------------  ------------  ------------
+                             AgeAtStart                   1.500         1.140         1.973
+                             Weight                       1.328         1.075         1.640
+                             Sex Female vs Male        >999.999         4.959      >999.999
+

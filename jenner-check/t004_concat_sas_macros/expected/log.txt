@@ -1,0 +1,289 @@
+1          /* cap input rows for the captured run */
+2          options obs=100;
+NOTE: Option OBS changed to 100.
+3
+4          /* sample monthly data sets standing in for the course's SASDat library */
+5          options dlcreatedir;
+6          libname sasdat "%sysfunc(pathname(work))/sasdat";
+NOTE: Library SASDAT was created.
+NOTE: Libref SASDAT was successfully assigned as follows:
+      Engine:        PARQUET
+      Physical Name: /tmp/work/r_a74fd6e4ab294556ab6bed577800be8f/work/7ab9d9af-1981-4172-8e48-9ff525a76a13/sasdat
+7          %macro mk(name, base);
+8            data sasdat.&name;
+9              City='Wilmington'; Department='Parks'; Personnel=&base; Equipment=&base/2; output;
+10             City='Raleigh'; Department='Fire'; Personnel=&base*2; Equipment=&base; output;
+11           run;
+12         %mend;
+13         %mk(january,100)
+
+NOTE: The data set SASDAT.JANUARY has 2 observations and 4 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+14         %mk(february,110)
+
+NOTE: The data set SASDAT.FEBRUARY has 2 observations and 4 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+15         %mk(march,120)
+
+NOTE: The data set SASDAT.MARCH has 2 observations and 4 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+16         %mk(april,130)
+
+NOTE: The data set SASDAT.APRIL has 2 observations and 4 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+17         %mk(may,140)
+
+NOTE: The data set SASDAT.MAY has 2 observations and 4 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+18         %mk(june,150)
+
+NOTE: The data set SASDAT.JUNE has 2 observations and 4 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+19
+20
+21         data try;
+22          length month $8;
+23          set sasdat.january(in=jan) sasdat.february(in=feb) sasdat.march(in=mar)
+24              sasdat.april(in=apr) sasdat.may(in=may) sasdat.june(in=june);
+25          if jan then month='January';
+26          if feb then month='February';
+27          if mar then month='March';
+28          if apr then month='April';
+29          if may then month='May';
+30          if june then month='June';
+31         run;
+
+NOTE: There were 2 observations read from the data set SASDAT.JANUARY.
+NOTE: There were 2 observations read from the data set SASDAT.FEBRUARY.
+NOTE: There were 2 observations read from the data set SASDAT.MARCH.
+NOTE: There were 2 observations read from the data set SASDAT.APRIL.
+NOTE: There were 2 observations read from the data set SASDAT.MAY.
+NOTE: There were 2 observations read from the data set SASDAT.JUNE.
+NOTE: The data set WORK.TRY has 12 observations and 5 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.06 seconds
+      cpu time            0.06 seconds
+      
+
+32
+33         %macro concatSAS(inLib=,dSets=,outLib=work,outDat=concat);
+34          %if(&outLib eq ) %then %do;
+35           %put WARNING: Library not specified;
+36          %end;
+37          %else %do;
+38          data &outlib..&outDat;
+39           length month $8;
+40           set
+41            %let i=1;
+42            %let file=%scan(&dSets,&i);
+43            %let Mon&i=&file;
+44            %do %while(&file ne );
+45             &inLib..&file(in=in&i)
+46             %let i=%eval(&i+1);
+47             %let file=%scan(&dSets,&i);
+48             %let Mon&i=&file;
+49            %end;
+50           ;
+51           %do j=1 %to &i-1;
+52             if in&j then Month=Propcase("&&Mon&j");
+53           %end;
+54         run;
+55         %end;
+56         %mend;
+57         options mprint;
+58         %concatSAS(inLib=SASDat,dSets=January March May,outlib=);
+WARNING: Library not specified
+59
+60         ods trace on;
+61         proc contents data=SASDat._all_ nods;
+62          ods output Members=dataSets;
+63         run;
+NOTE: PROCEDURE CONTENTS used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+64
+65         %macro GetDataSets(lib=);
+66          ods exclude all;/**turn off output...***/
+67          proc contents data=&lib.._all_ nods;
+68           ods output members=dsets;
+69          run;
+70          data _null_;
+71           set dsets end=last;
+72           call symputx(cats('DataSet',_n_),name,'G');
+73           if last then do;
+74             call symputx('n',_n_,'G');
+75           end;
+76          run;
+77          ods select all;/***...turn it back on before
+78            exiting the macro***/
+79         %mend;
+80         %GetDataSets(lib=SASDat);
+MPRINT(GETDATASETS):   ods exclude all;
+MPRINT(GETDATASETS):   proc contents data=SASDat._all_ nods;
+MPRINT(GETDATASETS):   ods output members=dsets;
+MPRINT(GETDATASETS):   run;
+NOTE: PROCEDURE CONTENTS used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+MPRINT(GETDATASETS):   data _null_;
+MPRINT(GETDATASETS):   set dsets end=last;
+MPRINT(GETDATASETS):   call symputx(cats('DataSet',_n_),name,'G');
+MPRINT(GETDATASETS):   if last then do;
+MPRINT(GETDATASETS):   call symputx('n',_n_,'G');
+MPRINT(GETDATASETS):   end;
+MPRINT(GETDATASETS):   run;
+
+NOTE: There were 6 observations read from the data set WORK.DSETS.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+MPRINT(GETDATASETS):   ods select all;
+81         %put _user_;
+GLOBAL DATASET1 APRIL
+GLOBAL DATASET2 FEBRUARY
+GLOBAL DATASET3 JANUARY
+GLOBAL DATASET4 JUNE
+GLOBAL DATASET5 MARCH
+GLOBAL DATASET6 MAY
+GLOBAL N 6
+82
+83
+84         %macro concatSAS2(inLib=,dSets=,outLib=work,outDat=concat);
+85          %if(&dsets eq ) %then %do;
+86           %GetDataSets(lib=&inLib);
+87           %let setList=;
+88           %do j=1 %to &n;
+89            %let setList=&setList &inLib..&&DataSet&j(in=in&j);
+90           %end;
+91          %end;
+92
+93          data &outlib..&outDat;
+94           length month $8;
+95           set
+96            %if(&dsets eq ) %then &setList;
+97
+98            %else %do;
+99             %let i=1;
+100            %let file=%scan(&dSets,&i);
+101            %let Mon&i=&file;
+102            %do %while(&file ne );
+103              &inLib..&file(in=in&i)
+104              %let i=%eval(&i+1);
+105              %let file=%scan(&dSets,&i);
+106              %let Mon&i=&file;
+107            %end;
+108           %end;
+109          ;
+110
+111          %if(&dsets eq ) %then %let stop=&n;
+112           %else %let stop=&i-1;
+113
+114          %do j=1 %to &stop;
+115           %if(&dsets eq ) %then %do;
+116            if in&j then Month=Propcase("&&DataSet&j");
+117           %end;
+118           %else %do;
+119            if in&j then Month=Propcase("&&Mon&j");
+120           %end;
+121          %end;
+122        run;
+123        %mend;
+124        options nomlogic nosymbolgen;
+125        %concatSAS2(inLib=SASDat,dSets=January February March, outDat=FirstThree);
+MPRINT(CONCATSAS2):   data work.FirstThree;
+MPRINT(CONCATSAS2):   length month $8;
+MPRINT(CONCATSAS2):   set SASDat.January(in=in1) SASDat.February(in=in2) SASDat.March(in=in3) ;
+MPRINT(CONCATSAS2):   if in1 then Month=Propcase("January");
+MPRINT(CONCATSAS2):   if in2 then Month=Propcase("February");
+MPRINT(CONCATSAS2):   if in3 then Month=Propcase("March");
+MPRINT(CONCATSAS2):   run;
+
+NOTE: There were 2 observations read from the data set SASDAT.JANUARY.
+NOTE: There were 2 observations read from the data set SASDAT.FEBRUARY.
+NOTE: There were 2 observations read from the data set SASDAT.MARCH.
+NOTE: The data set WORK.FIRSTTHREE has 6 observations and 5 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.03 seconds
+      cpu time            0.03 seconds
+      
+
+126        %concatSAS2(inLib=SASDat,outDat=All);
+MPRINT(GETDATASETS):   ods exclude all;
+MPRINT(GETDATASETS):   proc contents data=SASDat._all_ nods;
+MPRINT(GETDATASETS):   ods output members=dsets;
+MPRINT(GETDATASETS):   run;
+MPRINT(GETDATASETS):   data _null_;
+MPRINT(GETDATASETS):   set dsets end=last;
+MPRINT(GETDATASETS):   call symputx(cats('DataSet',_n_),name,'G');
+MPRINT(GETDATASETS):   if last then do;
+MPRINT(GETDATASETS):   call symputx('n',_n_,'G');
+MPRINT(GETDATASETS):   end;
+MPRINT(GETDATASETS):   run;
+MPRINT(GETDATASETS):   ods select all;
+NOTE: PROCEDURE CONTENTS used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+
+NOTE: There were 6 observations read from the data set WORK.DSETS.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+MPRINT(CONCATSAS2):   ;
+MPRINT(CONCATSAS2):   data work.All;
+MPRINT(CONCATSAS2):   length month $8;
+MPRINT(CONCATSAS2):   set SASDat.APRIL(in=in1) SASDat.FEBRUARY(in=in2) SASDat.JANUARY(in=in3) SASDat.JUNE(in=in4) SASDat.MARCH(in=in5) SASDat.MAY(in=in6) ;
+MPRINT(CONCATSAS2):   if in1 then Month=Propcase("APRIL");
+MPRINT(CONCATSAS2):   if in2 then Month=Propcase("FEBRUARY");
+MPRINT(CONCATSAS2):   if in3 then Month=Propcase("JANUARY");
+MPRINT(CONCATSAS2):   if in4 then Month=Propcase("JUNE");
+MPRINT(CONCATSAS2):   if in5 then Month=Propcase("MARCH");
+MPRINT(CONCATSAS2):   if in6 then Month=Propcase("MAY");
+MPRINT(CONCATSAS2):   run;
+
+NOTE: There were 2 observations read from the data set SASDAT.APRIL.
+NOTE: There were 2 observations read from the data set SASDAT.FEBRUARY.
+NOTE: There were 2 observations read from the data set SASDAT.JANUARY.
+NOTE: There were 2 observations read from the data set SASDAT.JUNE.
+NOTE: There were 2 observations read from the data set SASDAT.MARCH.
+NOTE: There were 2 observations read from the data set SASDAT.MAY.
+NOTE: The data set WORK.ALL has 12 observations and 5 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.05 seconds
+      cpu time            0.05 seconds
+      
+
+127

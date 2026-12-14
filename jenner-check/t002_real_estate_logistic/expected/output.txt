@@ -1,0 +1,29 @@
+                                                   The Jenner System               18:10 Monday, December 14, 2026     1
+
+                                                    Response Profile            
+
+                                        Ordered Value  qual      Total Frequency
+                                        -------------  --------  ---------------
+                                                    1  1                      19
+                                                    2  2                      14
+                                                    3  3                      27
+
+                                        Analysis of Maximum Likelihood Estimates                  
+
+                      Parameter          DF  Estimate  Standard Error  Wald Chi-Square  Pr > ChiSq
+                      -----------  --------  --------  --------------  ---------------  ----------
+                      Intercept 1         1    4.8635          1.1244          18.7100      <.0001
+                      Intercept 2         1    5.9543          1.6303          13.3386      0.0003
+                      price               1   -0.0427          0.0152           7.8887      0.0050
+                      sq_ft               1   0.00120         0.00125           0.9131      0.3393
+                      pool                1   -0.0102          0.5386           0.0004      0.9849
+
+                                                  Odds Ratio Estimates                
+
+                                                            95% Wald Confidence Limits
+                                  Effect    Point Estimate                            
+                                  --------  --------------  ------------  ------------
+                                  price              0.958         0.930         0.987
+                                  sq_ft              1.001         0.999         1.004
+                                  pool               0.990         0.344         2.845
+

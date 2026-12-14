@@ -1,0 +1,216 @@
+1          /* cap input rows for the captured run */
+2          options obs=100;
+NOTE: Option OBS changed to 100.
+3
+4          /* simulated monthly sales series standing in for the course's TS library */
+5          options dlcreatedir;
+6          libname ts "%sysfunc(pathname(work))/ts";
+NOTE: Library TS was created.
+NOTE: Libref TS was successfully assigned as follows:
+      Engine:        PARQUET
+      Physical Name: /tmp/work/r_82bce377a8104d4a8cbd7e7890e658c7/work/75f0aa02-4e0c-4d9f-a46b-5c9b1551fad3/ts
+7          %macro mkts(n);
+8            data ts.ex&n;
+9              call streaminit(&n*11);
+10             format time monyy7.;
+11             array ee{4} _temporary_ (0 0 0 0);
+12             d1=0; d2=0; level=3000;
+13             do t=1 to 96;
+14               time = intnx('month','01JAN2014'd,t-1);
+15               e = rand('normal',0,4);
+16               d = 1 + 0.5*(d1-1) - 0.3*(d2-1) + e + 0.6*ee{1} + 0.5*ee{2} + 0.4*ee{3} + 0.5*ee{4};
+17               level = level + d;
+18               sales = level + 8*sin(2*constant('pi')*t/12);
+19               d2=d1; d1=d; ee{4}=ee{3}; ee{3}=ee{2}; ee{2}=ee{1}; ee{1}=e;
+20               output;
+21             end;
+22             keep time sales;
+23           run;
+24         %mend;
+25         %mkts(1)
+
+NOTE: The data set TS.EX1 has 96 observations and 2 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+26         %mkts(3)
+
+NOTE: The data set TS.EX3 has 96 observations and 2 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+27
+28         /*Exercise 1*/
+29         proc timeseries data=ts.ex1 plots=(corr series);
+30         	id time interval=month;
+31         	var sales;
+32         run;
+NOTE: Variable: sales
+NOTE: Number of Observations: 96
+NOTE: Seasonality: 12
+NOTE: Decomposition Mode: multoradd
+NOTE: PROCEDURE TIMESERIES used (Total process time):
+      real time           0.29 seconds
+      cpu time            0.26 seconds
+      
+
+33
+34         ods select none;
+35         proc x12 data=ts.ex1 date=time;
+36          var sales;
+37          x11;
+38          output out=ex1Decomp A1 D10 D11 D12 D13;
+39         run;
+NOTE: Seasonal test: Stable seasonality F(11,84) = 12.1230, Pr > F <.0001. Seasonality present at the 0.1 percent level.
+NOTE: The data set WORK.EX1DECOMP has 96 observations and 6 variables.
+NOTE: PROCEDURE X12 used (Total process time):
+      real time           0.09 seconds
+      
+
+40
+41         ods select all;
+42         proc sgplot data=ex1Decomp;
+43          styleattrs datacontrastcolors=(red blue green);
+44          series x=time y=sales_D12;
+45          series x=time y=sales_D11;
+46          series x=time y=sales_A1;
+47         run;
+NOTE: Listing image output written to ./ods_output/sgplot.svg.
+NOTE: PROCEDURE SGPLOT used (Total process time):
+      real time           0.13 seconds
+      cpu time            0.13 seconds
+      
+
+48
+49         proc sgplot data=ex1Decomp;
+50          styleattrs datacontrastcolors=(red blue green);
+51          series x=time y=sales_D10;
+52         run;
+NOTE: Listing image output written to ./ods_output/sgplot1.svg.
+NOTE: PROCEDURE SGPLOT used (Total process time):
+      real time           0.09 seconds
+      cpu time            0.09 seconds
+      
+
+53
+54         proc sgplot data=ex1Decomp;
+55          styleattrs datacontrastcolors=(red blue green);
+56          series x=time y=sales_D13;
+57         run;
+NOTE: Listing image output written to ./ods_output/sgplot2.svg.
+NOTE: PROCEDURE SGPLOT used (Total process time):
+      real time           0.09 seconds
+      cpu time            0.09 seconds
+      
+
+58
+59         proc arima data=ts.ex1;
+60          identify var=sales(1);
+61          estimate q=2 method=ml;
+62          forecast id=time interval=month back=12 out=forecast1;
+63         run;
+64
+65         /*The best model I found for this timeseries data is a 2nd order moving-average model. This
+66         was determined using the auto-correlation function plot and partial auto-correlation
+67         function plot. In the ACF, there was a quick drop following the 2nd lag (indicative
+68         of moving average) and the 2nd lag in the PACF was outside the bounding box. This
+69         ARIMA model also produced the lowest AIC and SBC scores, 2477 and 2486, respectively.
+70         The forecast for the data proved to be extremely poor; it only predicted the mean of
+71         the sales. If we look at the output of the X12 procedure, we can see the data exhibits
+72         non-linearity, a possible shifting in seasonality, and errors which are quite large.*/
+73
+74         /*Exercise 3*/
+75         proc timeseries data=ts.ex3 plots=(corr series);
+NOTE: The data set WORK.FORECAST1 has 36 observations and 7 variables.
+NOTE: PROCEDURE ARIMA used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+76         	id time interval=month;
+77         	var sales;
+78         run;
+NOTE: Variable: sales
+NOTE: Number of Observations: 96
+NOTE: Seasonality: 12
+NOTE: Decomposition Mode: multoradd
+NOTE: PROCEDURE TIMESERIES used (Total process time):
+      real time           0.22 seconds
+      cpu time            0.22 seconds
+      
+
+79
+80         ods select none;
+81         proc x12 data=ts.ex3 date=time;
+82          var sales;
+83          x11;
+84          output out=ex3Decomp A1 D10 D11 D12 D13;
+85         run;
+NOTE: Seasonal test: Stable seasonality F(11,84) = 19.0237, Pr > F <.0001. Seasonality present at the 0.1 percent level.
+NOTE: The data set WORK.EX3DECOMP has 96 observations and 6 variables.
+NOTE: PROCEDURE X12 used (Total process time):
+      real time           0.09 seconds
+      
+
+86
+87         ods select all;
+88         proc sgplot data=ex3Decomp;
+89          styleattrs datacontrastcolors=(red blue green);
+90          series x=time y=sales_D12;
+91          series x=time y=sales_D11;
+92          series x=time y=sales_A1;
+93         run;
+NOTE: Listing image output written to ./ods_output/sgplot3.svg.
+NOTE: PROCEDURE SGPLOT used (Total process time):
+      real time           0.13 seconds
+      cpu time            0.13 seconds
+      
+
+94
+95         proc sgplot data=ex3Decomp;
+96          styleattrs datacontrastcolors=(red blue green);
+97          series x=time y=sales_D10;
+98         run;
+NOTE: Listing image output written to ./ods_output/sgplot4.svg.
+NOTE: PROCEDURE SGPLOT used (Total process time):
+      real time           0.09 seconds
+      cpu time            0.09 seconds
+      
+
+99
+100        proc sgplot data=ex3Decomp;
+101         styleattrs datacontrastcolors=(red blue green);
+102         series x=time y=sales_D13;
+103        run;
+NOTE: Listing image output written to ./ods_output/sgplot5.svg.
+NOTE: PROCEDURE SGPLOT used (Total process time):
+      real time           0.09 seconds
+      cpu time            0.09 seconds
+      
+
+104
+105        proc arima data=ts.ex3;
+106         identify var=sales(1);
+107         estimate p=2 q=4 method=ml;
+108         forecast id=time interval=month back=12 out=forecast1;
+109        run;
+110
+111        /*The best model I found for this timeseries data is a 2nd order auto-regressive, followed
+112        by a 4th order moving average model. Looking at the D10 plot, the primary/secondary peaks
+113        appear every 4th month and each peak/valley appear 2 months apart. This suggests seasonality
+114        at the 2nd and 4th lags. Initially, the ACF strongly suggests auto-regression with the PACF
+115        suggesting this occurs at the 2nd lag. Once that was accounted for, the residual ACF was highly
+116        suggestive of moving average with the PACF suggesting this occurs at the 2nd and 4th lags and failing
+117        the white noise test. Ultimately, the 4th lag was used for the residuals as it produced the
+118        lowest AIC/SBC scores and provided a forecast which modeled the trend best.*/
+119
+NOTE: The data set WORK.FORECAST1 has 36 observations and 7 variables.
+NOTE: PROCEDURE ARIMA used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+

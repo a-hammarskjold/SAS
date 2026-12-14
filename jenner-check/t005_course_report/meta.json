@@ -1,0 +1,7 @@
+{
+  "bundle": "t005_course_report",
+  "source_file": "Wilbanks_Antton_Ex5.sas",
+  "source_blob_sha": "11421d1591b1c28edd1e7c877cfea2fd7efa0f83",
+  "source_commit": "ea6f9fcbb3a4b196df5ef3d1817a61b24345daa3",
+  "notes": "Modified 5.3.1 code: course macro variables, enrollment counters and %CrsReport; autoexec builds sample courses, schedule and register tables."
+}

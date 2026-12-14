@@ -1,0 +1,151 @@
+1          /* cap input rows for the captured run */
+2          options obs=100;
+NOTE: Option OBS changed to 100.
+3
+4          /* sample stand-ins for the course library's courses, schedule and register tables */
+5          options dlcreatedir;
+6          libname sasprg "%sysfunc(pathname(work))/sasprg";
+NOTE: Library SASPRG was created.
+NOTE: Libref SASPRG was successfully assigned as follows:
+      Engine:        PARQUET
+      Physical Name: /tmp/work/r_9c2374d52e854a72b8226e227756fcd1/work/4512be45-1f02-4f56-a1ae-1a7aec39c9d8/sasprg
+7          data sasprg.courses;
+8            length course_code $4 course_title $30;
+9            input course_number course_code $ course_title & $30. fee;
+10           datalines;
+14         ;
+
+NOTE: The data set SASPRG.COURSES has 3 observations and 4 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+15         data sasprg.schedule;
+16           length course_code $4 location $20;
+17           input course_code $ location & $20. begin_date : date9.;
+18           datalines;
+22         ;
+
+NOTE: The data set SASPRG.SCHEDULE has 3 observations and 3 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+23         data sasprg.register;
+24           length student_name $20 paid $1;
+25           input course_number student_name & $20. paid $;
+26           datalines;
+33         ;
+34
+
+NOTE: The data set SASPRG.REGISTER has 6 observations and 3 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+35         /*Antton Wilbanks - 23 Feb 2021*/
+36         /*Modified 5.3.1 Code*/
+37         data merged;
+38         	merge sasprg.courses sasprg.schedule;
+39         	by course_code;
+40         	call symput(cats('Title',course_number), strip(course_title));
+41         	call symput(cats('Fee',course_number), Fee);
+42         	call symput(cats('Location',course_number), strip(location));
+43         	call symput(cats('Date',course_number), put(begin_date,worddate.));
+44         	call symput(cats('Code',Course_Number),Course_Code);
+45         run;
+NOTE: Numeric values have been converted to character values at the places given by: (Line):(Column).
+      41:41
+
+NOTE: There were 3 observations read from the data set SASPRG.COURSES.
+NOTE: There were 3 observations read from the data set SASPRG.SCHEDULE.
+NOTE: The data set WORK.MERGED has 3 observations and 6 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+46
+47         data _null_;
+48         	set sasprg.register;
+49         	by course_number;
+50         	if first.course_number then do;
+51          	enrollment = 0;
+52           	feePaid = 0;
+53          	end;/***initialize your counters at the start of each course***/
+54          	enrollment+1;
+55          	if paid eq 'Y' then feePaid+1;
+56          	if last.course_number then do;
+57          		call symput(cats('Enroll',course_number),put(enrollment,best3.));
+58          		call symput(cats('Paid',course_number),put(feepaid,best3.));
+59          		check=symget(cats('code',course_number));
+60          		check2=symget(cats('Fee',course_number));
+61          		put check check2;
+62          		call symput(cats('Outstanding',course_number),
+63           						put((enrollment-feepaid)*symget(cats('Fee',course_number)),dollar8.));
+64           	end;
+65         run;
+C001 650
+NOTE: Character values have been converted to numeric values at the places given by: (Line):(Column).
+C002 800
+C003 720
+
+NOTE: There were 6 observations read from the data set SASPRG.REGISTER.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+66         %put _user_;
+GLOBAL CODE1 C001
+GLOBAL CODE2 C002
+GLOBAL CODE3 C003
+GLOBAL DATE1      March 1, 2021
+GLOBAL DATE2     March 15, 2021
+GLOBAL DATE3      April 5, 2021
+GLOBAL ENROLL1   3
+GLOBAL ENROLL2   2
+GLOBAL ENROLL3   1
+GLOBAL FEE1          650
+GLOBAL FEE2          800
+GLOBAL FEE3          720
+GLOBAL LOCATION1 Wilmington
+GLOBAL LOCATION2 Raleigh
+GLOBAL LOCATION3 Durham
+GLOBAL OUTSTANDING1     $650
+GLOBAL OUTSTANDING2     $800
+GLOBAL OUTSTANDING3       $0
+GLOBAL PAID1   2
+GLOBAL PAID2   1
+GLOBAL PAID3   1
+GLOBAL TITLE1 Basic Statistics
+GLOBAL TITLE2 SAS Macro Language
+GLOBAL TITLE3 Data Visualization
+67
+68         %macro CrsReport(crs);
+69         Title "Enrollment List for &&Title&crs";
+70         Title2 "&&Location&crs, Starting &&Date&crs";
+71         proc report data=sasprg.register;
+72         	where course_number eq &crs;
+73         	column Student_Name Paid;
+74         	define Student_Name/'Student';
+75         	define Paid/'Fees Paid';
+76
+77         	compute after _page_;
+78         	line "&&Enroll&crs students enrolled; &&Paid&crs paid";
+79         	line "&&Outstanding&crs in Fees Due";
+80         	endcomp;
+81         run;
+82         %mend;
+83         %CrsReport(1);
+
+NOTE: There were 3 observations read from the data set SASPRG.REGISTER.
+      WHERE course_number=1;
+NOTE: PROCEDURE REPORT used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+

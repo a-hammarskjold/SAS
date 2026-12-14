@@ -1,0 +1,272 @@
+1          /* cap input rows for the captured run */
+2          options obs=100;
+NOTE: Option OBS changed to 100.
+3
+4          /* sample tab-delimited month files (header row + data) in the working directory */
+5          %macro mkfile(name);
+6            data _null_;
+7              file "&name..txt" dlm='09'x;
+8              put 'City' '09'x 'Department' '09'x 'Personnel' '09'x 'Equipment' '09'x 'Material' '09'x 'Incidental';
+9              put 'Wilmington' '09'x 'Parks' '09'x '1200' '09'x '300' '09'x '150' '09'x '40';
+10             put 'Raleigh' '09'x 'Public Works' '09'x '2200' '09'x '900' '09'x '410' '09'x '75';
+11             put 'Durham' '09'x 'Fire' '09'x '3100' '09'x '1250' '09'x '220' '09'x '90';
+12           run;
+13         %mend;
+14         %mkfile(Month1)
+NOTE: Writing to file 'Month1.txt' (/tmp/work/r_353da3bddfd649e386fc1c8281dfb847/Month1.txt)
+
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+15         %mkfile(Month2)
+NOTE: Writing to file 'Month2.txt' (/tmp/work/r_353da3bddfd649e386fc1c8281dfb847/Month2.txt)
+
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+16         %mkfile(Month3)
+NOTE: Writing to file 'Month3.txt' (/tmp/work/r_353da3bddfd649e386fc1c8281dfb847/Month3.txt)
+
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+17         %mkfile(month1)
+NOTE: Writing to file 'month1.txt' (/tmp/work/r_353da3bddfd649e386fc1c8281dfb847/month1.txt)
+
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+18         %mkfile(month2)
+NOTE: Writing to file 'month2.txt' (/tmp/work/r_353da3bddfd649e386fc1c8281dfb847/month2.txt)
+
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+19         %mkfile(month3)
+NOTE: Writing to file 'month3.txt' (/tmp/work/r_353da3bddfd649e386fc1c8281dfb847/month3.txt)
+
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+20
+21         data test;
+22          infile "Month1.txt" dlm='09'x firstobs=2;
+23          input City:$10. Department:$25. Personnel Equipment Material Incidental;
+24          /**Input types:
+25           List input and modified list input
+26           Column input and formatted input
+27           Any combination of any two (or more) is called mixed input***/
+28         run;
+NOTE: Reading from file 'Month1.txt' (Month1.txt)
+
+NOTE: 3 records were read from the infile 'Month1.txt'.
+NOTE: The data set WORK.TEST has 3 observations and 6 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+29
+30         %macro read(file=,ext=txt);
+31         data &file;
+32          infile "&file..&ext" dlm='09'x firstobs=2;
+33          input City:$10. Department:$25. Personnel Equipment Material Incidental;
+34         run;
+35         %mend;
+36         %read(file=Month3);
+NOTE: Reading from file 'Month3.txt' (Month3.txt)
+
+NOTE: 3 records were read from the infile 'Month3.txt'.
+NOTE: The data set WORK.MONTH3 has 3 observations and 6 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+37
+38         %macro readMultiple(files=,ext=txt);
+39          %let i=1;/**intializing a counter (for the list)**/
+40          %let file=%scan(&files,&i);/**grabs the "word" from the list**/
+41          %do %while(&file ne );/***If the value is non-empty (list non-empty) start the process***/
+42           data &file;
+43            infile "&file..&ext" dlm='09'x firstobs=2;
+44            input City:$10. Department:$25. Personnel Equipment Material Incidental;
+45           run;
+46           %let i=%eval(&i+1);/***Moves up the counter, by 1... ***/
+47           %let file=%scan(&files,&i);/**grabs the next "word" from the list**/
+48          %end;
+49         %mend;
+50         %readMultiple(files=month1 month2 month3);
+NOTE: Reading from file 'month1.txt' (month1.txt)
+
+NOTE: 3 records were read from the infile 'month1.txt'.
+NOTE: The data set WORK.MONTH1 has 3 observations and 6 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+NOTE: Reading from file 'month2.txt' (month2.txt)
+
+NOTE: 3 records were read from the infile 'month2.txt'.
+NOTE: The data set WORK.MONTH2 has 3 observations and 6 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+NOTE: Reading from file 'month3.txt' (month3.txt)
+
+NOTE: 3 records were read from the infile 'month3.txt'.
+NOTE: The data set WORK.MONTH3 has 3 observations and 6 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+51
+52
+53         %macro ConcatRaw(files=,ext=txt,out=concat,outlib=work);
+54          %let i=1;
+55          %let file=%scan(&files,&i);
+56          %do %while(&file ne );
+57           data nextData;
+58            infile "&file..&ext" dlm='09'x firstobs=2;
+59            input City:$10. Department:$25. Personnel Equipment Material Incidental;
+60           run;
+61
+62           %if(&i eq 1) %then %do;/***Establishes the final data set
+63             correctly as a new data set containing information
+64              from the first read only***/
+65            data &outlib..&out;
+66             set nextData;
+67             Month="&file";
+68            run;
+69           %end;
+70
+71           %else %do;
+72            data &outlib..&out;
+73             set &outlib..&out nextData(in=current);
+74             if current then Month="&file";/***Only need/want to
+75              update this for the new records read in on this iteration**/
+76            run;
+77           %end;
+78
+79           %let i=%eval(&i+1);
+80           %let file=%scan(&files,&i);
+81          %end;/***WHILE ends here***/
+82         %mend;
+83         %ConcatRaw(files=month1 month2 month3);
+NOTE: Reading from file 'month1.txt' (month1.txt)
+
+NOTE: 3 records were read from the infile 'month1.txt'.
+NOTE: The data set WORK.NEXTDATA has 3 observations and 6 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+
+NOTE: There were 3 observations read from the data set WORK.NEXTDATA.
+NOTE: The data set WORK.CONCAT has 3 observations and 7 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+NOTE: Reading from file 'month2.txt' (month2.txt)
+
+NOTE: 3 records were read from the infile 'month2.txt'.
+NOTE: The data set WORK.NEXTDATA has 3 observations and 6 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+
+NOTE: There were 3 observations read from the data set WORK.CONCAT.
+NOTE: There were 3 observations read from the data set WORK.NEXTDATA.
+NOTE: The data set WORK.CONCAT has 6 observations and 7 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+NOTE: Reading from file 'month3.txt' (month3.txt)
+
+NOTE: 3 records were read from the infile 'month3.txt'.
+NOTE: The data set WORK.NEXTDATA has 3 observations and 6 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+
+NOTE: There were 6 observations read from the data set WORK.CONCAT.
+NOTE: There were 3 observations read from the data set WORK.NEXTDATA.
+NOTE: The data set WORK.CONCAT has 9 observations and 7 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+84
+85         %macro ConcatRaw2(files=,ext=txt,out=concat,outlib=work);
+86          %let i=1;
+87          %let file=%scan(&files,&i);
+88          %let Mon&i=&file;/**keeping those file names for later use***/
+89          %do %while(&file ne );
+90           data dSet&i;/***we're going to write one DATA step that uses all of
+91              the data sets read in, need different names**/
+92            infile "&file..&ext" dlm='09'x firstobs=2;
+93            input City:$10. Department:$25. Personnel Equipment Material Incidental;
+94           run;
+95           %let i=%eval(&i+1);
+96           %let file=%scan(&files,&i);
+97           %let Mon&i=&file;/**keeping those file names for later use***/
+98          %end;
+99
+100         data &outlib..&out;
+101          set
+102           %do j=1 %to &i-1;/**i is one more than the number of words in the list***/
+103            dSet&j(in=in&j)
+104           %end;
+105          ;
+106
+107          %do j=1 %to &i-1;
+108           if in&j then Month="&&Mon&j";
+109          %end;
+110         run;
+111        %mend;
+112        options mprint nonotes;
+113        %ConcatRaw2(files=month1 month2 month3,out=concat2);
+MPRINT(CONCATRAW2):   data dSet1;
+MPRINT(CONCATRAW2):   infile "month1.txt" dlm='09'x firstobs=2;
+MPRINT(CONCATRAW2):   input City:$10. Department:$25. Personnel Equipment Material Incidental;
+MPRINT(CONCATRAW2):   run;
+MPRINT(CONCATRAW2):   data dSet2;
+MPRINT(CONCATRAW2):   infile "month2.txt" dlm='09'x firstobs=2;
+MPRINT(CONCATRAW2):   input City:$10. Department:$25. Personnel Equipment Material Incidental;
+MPRINT(CONCATRAW2):   run;
+MPRINT(CONCATRAW2):   data dSet3;
+MPRINT(CONCATRAW2):   infile "month3.txt" dlm='09'x firstobs=2;
+MPRINT(CONCATRAW2):   input City:$10. Department:$25. Personnel Equipment Material Incidental;
+MPRINT(CONCATRAW2):   run;
+MPRINT(CONCATRAW2):   data work.concat2;
+MPRINT(CONCATRAW2):   set dSet1(in=in1) dSet2(in=in2) dSet3(in=in3) ;
+MPRINT(CONCATRAW2):   if in1 then Month="month1";
+MPRINT(CONCATRAW2):   if in2 then Month="month2";
+MPRINT(CONCATRAW2):   if in3 then Month="month3";
+MPRINT(CONCATRAW2):   run;

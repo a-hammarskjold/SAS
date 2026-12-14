@@ -1,0 +1,7 @@
+{
+  "bundle": "t003_read_macros",
+  "source_file": "Code for Section 5-3.sas",
+  "source_blob_sha": "21887439d22d41811e019dd3d448a598da5ebdd7",
+  "source_commit": "ea6f9fcbb3a4b196df5ef3d1817a61b24345daa3",
+  "notes": "Section 5-3 macros (%read, %readMultiple, %ConcatRaw, %ConcatRaw2); first line (dlgcdir to a local folder) dropped; autoexec writes small tab-delimited month files."
+}

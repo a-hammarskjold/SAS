@@ -1,0 +1,7 @@
+{
+  "bundle": "t006_timeseries_ex1_ex3",
+  "source_file": "Time Series Ex1 and 3 Assignment.sas",
+  "source_blob_sha": "cc7a9b5389c3e119b616be36c50177fa7ccfcf92",
+  "source_commit": "ea6f9fcbb3a4b196df5ef3d1817a61b24345daa3",
+  "notes": "TIMESERIES, X12, SGPLOT and ARIMA for exercises 1 and 3; autoexec simulates the ts.ex1 and ts.ex3 monthly series; statements unchanged."
+}

@@ -1,0 +1,7 @@
+{
+  "bundle": "t001_logistic_heart",
+  "source_file": "Wilbanks_Antton_Ex3 and Ex5 Modeling.sas",
+  "source_blob_sha": "dffae6d8737162390a5c0cdb7a6d0cb64dca91f0",
+  "source_commit": "ea6f9fcbb3a4b196df5ef3d1817a61b24345daa3",
+  "notes": "Exercise 3 of the modeling file (PROC LOGISTIC, generalized logit, sashelp.heart); statements unchanged."
+}
